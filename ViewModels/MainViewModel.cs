@@ -23,6 +23,7 @@ namespace RiesgoFiscalApp.ViewModels
         private bool _isBusy;
         private string _statusMessage = string.Empty;
         private string _selectedModel;
+        private string _selectedSection = "Auditoría";
         private bool _isOnboarded = false;
         private bool _canUnlockFeatures = false;
 
@@ -45,7 +46,7 @@ namespace RiesgoFiscalApp.ViewModels
             FinishOnboardingCommand = new RelayCommand(_ => IsOnboarded = true, _ => CanUnlockFeatures);
 
             CurrentCustomer = new Customer { Clasificacion = "PF - Monotributista" };
-            StatusMessage = "Seleccione su perfil fiscal para ver los requisitos.";
+            SelectedSection = "Auditoría";
         }
 
         public List<string> CustomerTypes { get; }
@@ -55,6 +56,52 @@ namespace RiesgoFiscalApp.ViewModels
         {
             get => _selectedModel;
             set { _selectedModel = value; OnPropertyChanged(); }
+        }
+
+        public string SelectedSection
+        {
+            get => _selectedSection;
+            set
+            {
+                if (_selectedSection == value) return;
+                _selectedSection = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsDashboardSection));
+                OnPropertyChanged(nameof(IsClientesSection));
+                OnPropertyChanged(nameof(IsAuditoriaSection));
+                OnPropertyChanged(nameof(IsRiesgoSection));
+                OnPropertyChanged(nameof(IsConfiguracionSection));
+            }
+        }
+
+        public bool IsDashboardSection
+        {
+            get => SelectedSection == "Dashboard";
+            set { if (value) SelectedSection = "Dashboard"; }
+        }
+
+        public bool IsClientesSection
+        {
+            get => SelectedSection == "Clientes";
+            set { if (value) SelectedSection = "Clientes"; }
+        }
+
+        public bool IsAuditoriaSection
+        {
+            get => SelectedSection == "Auditoría";
+            set { if (value) SelectedSection = "Auditoría"; }
+        }
+
+        public bool IsRiesgoSection
+        {
+            get => SelectedSection == "Riesgo";
+            set { if (value) SelectedSection = "Riesgo"; }
+        }
+
+        public bool IsConfiguracionSection
+        {
+            get => SelectedSection == "Configuración";
+            set { if (value) SelectedSection = "Configuración"; }
         }
 
         public bool IsOnboarded

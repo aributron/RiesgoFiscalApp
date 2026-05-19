@@ -11,147 +11,226 @@
         <vm:MainViewModel />
     </Window.DataContext>
 
-    <Grid>
-        <!-- FONDO -->
-        <Border Background="#001529" Height="300" VerticalAlignment="Top" IsVisible="{Binding ShowOnboarding}">
-             <TextBlock Text="Auditoría Argentina" Foreground="White" Opacity="0.05" FontSize="100" FontWeight="Black" Margin="20"/>
+    <Grid ColumnDefinitions="260,*" Background="#0B1220">
+
+        <Border Grid.Column="0" Background="#0F172A" Padding="24">
+            <StackPanel VerticalAlignment="Stretch" Spacing="24">
+                <StackPanel>
+                    <TextBlock Text="Aura Banking" FontSize="22" FontWeight="Bold" Foreground="White" />
+                    <TextBlock Text="Auditoría Fiscal" FontSize="12" Foreground="#7C8CA3" Margin="0,6,0,0" />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <ToggleButton Classes="MenuButton" Content="Dashboard" IsChecked="{Binding IsDashboardSection, Mode=TwoWay}" />
+                    <ToggleButton Classes="MenuButton" Content="Clientes" IsChecked="{Binding IsClientesSection, Mode=TwoWay}" />
+                    <ToggleButton Classes="MenuButton" Content="Auditoría" IsChecked="{Binding IsAuditoriaSection, Mode=TwoWay}" />
+                    <ToggleButton Classes="MenuButton" Content="Riesgo" IsChecked="{Binding IsRiesgoSection, Mode=TwoWay}" />
+                    <ToggleButton Classes="MenuButton" Content="Configuración" IsChecked="{Binding IsConfiguracionSection, Mode=TwoWay}" />
+                </StackPanel>
+
+                <Border Background="#001529" CornerRadius="14" Padding="16" Margin="0,24,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Activo" FontSize="10" Foreground="#94A3B8" />
+                        <TextBlock Text="Auditoría Inteligente" FontSize="14" FontWeight="Bold" Foreground="White" Margin="0,5,0,0" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
         </Border>
 
-        <!-- ONBOARDING -->
-        <Grid IsVisible="{Binding ShowOnboarding}" Margin="40,40,40,40">
+        <Grid Grid.Column="1">
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <StackPanel HorizontalAlignment="Center" Margin="0,0,0,30">
-                <TextBlock Text="Alta de Cuenta Aura" FontSize="32" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center"/>
-                <TextBlock Text="Cumplimiento BCRA / UIF con Auditoría de IA" Foreground="#CCD9FF" FontSize="16" HorizontalAlignment="Center" Margin="0,5,0,0"/>
-            </StackPanel>
+            <Border Background="#08121F" Padding="22" Margin="20" CornerRadius="18">
+                <StackPanel>
+                    <TextBlock Text="{Binding SelectedSection}" FontSize="24" FontWeight="Bold" Foreground="White" />
+                    <TextBlock Text="Control central de auditoría, clientes y riesgo en un panel moderno." FontSize="13" Foreground="#A8B4D1" Margin="0,8,0,0" />
+                </StackPanel>
+            </Border>
 
-            <Border Grid.Row="1" Classes="Card" MaxWidth="1150" VerticalAlignment="Top">
-                <Grid ColumnDefinitions="1.3*, 1.5*">
-                    <!-- DATOS Y DOCUMENTOS -->
-                    <StackPanel Grid.Column="0" Margin="10,0,30,0">
-                        <TextBlock Text="1. Información Fiscal" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,15" Foreground="#333"/>
-                        
-                        <Label Content="Perfil del Titular" FontSize="12" Foreground="Gray"/>
-                        <ComboBox ItemsSource="{Binding CustomerTypes}" SelectedItem="{Binding CurrentCustomer.Clasificacion}" HorizontalAlignment="Stretch" Margin="0,0,0,15"/>
+            <ScrollViewer Grid.Row="1" Margin="20,0,20,20" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="20">
+                    <Border Background="#F8FAFC" CornerRadius="18" Padding="24" IsVisible="{Binding IsDashboardSection}">
+                        <StackPanel Spacing="18">
+                            <TextBlock Text="Bienvenido al Dashboard" FontSize="20" FontWeight="Bold" Foreground="#111827" />
+                            <TextBlock Text="Revisa el estado general de tus auditorías y accesos principales." FontSize="13" Foreground="#4B5563" />
 
-                        <Label Content="Nombre / Razón Social" FontSize="12" Foreground="Gray"/>
-                        <TextBox Text="{Binding CurrentCustomer.Nombre}" Watermark="Ej: Alberto Fernandez" Margin="0,0,0,10"/>
-                        
-                        <Label Content="CUIT / CUIL" FontSize="12" Foreground="Gray"/>
-                        <TextBox Text="{Binding CurrentCustomer.CuitCuil}" Watermark="XX-XXXXXXXX-X" Margin="0,0,0,10"/>
-
-                        <CheckBox IsChecked="{Binding CurrentCustomer.AceptaDeclaracionJurada}" Margin="0,5">
-                            <TextBlock Text="Declaro la veracidad de los datos adjuntos" FontSize="11" TextWrapping="Wrap"/>
-                        </CheckBox>
-
-                        <Separator Margin="0,15"/>
-
-                        <TextBlock Text="2. Documentación Obligatoria" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" Foreground="#555"/>
-                        
-                        <Button Content="📄 Adjuntar DDJJ (Todas las entidades)" Command="{Binding AddDocumentCommand}" CommandParameter="DDJJ" HorizontalAlignment="Stretch" Margin="0,0,0,5" Background="#F0F4FF" Foreground="#0052CC" FontWeight="SemiBold"/>
-
-                        <!-- DINÁMICO POR PERFIL -->
-                        <StackPanel Margin="0,10,0,0">
-                            <!-- MONOTRIBUTISTA -->
-                            <StackPanel IsVisible="{Binding IsMonotributista}">
-                                <Button Content="📎 Comprobante Monotributo" Command="{Binding AddDocumentCommand}" CommandParameter="Comprobante Monotributo" HorizontalAlignment="Stretch" Margin="0,0,0,5"/>
-                                <Button Content="📎 Adjuntar 3 Facturas C" Command="{Binding AddDocumentCommand}" CommandParameter="Factura" HorizontalAlignment="Stretch" Margin="0,0,0,5"/>
-                            </StackPanel>
-
-                            <!-- RESPONSABLE INSCRIPTO -->
-                            <StackPanel IsVisible="{Binding IsResponsableInscripto}">
-                                <Button Content="📎 Adjuntar 3 Posiciones IVA" Command="{Binding AddDocumentCommand}" CommandParameter="Posición IVA" HorizontalAlignment="Stretch" Margin="0,0,0,5"/>
-                                <Button Content="📎 Credencial Autónomo" Command="{Binding AddDocumentCommand}" CommandParameter="Autónomo" HorizontalAlignment="Stretch" Margin="0,0,0,5"/>
-                                <Button Content="📎 Facturas Emitidas" Command="{Binding AddDocumentCommand}" CommandParameter="Factura" HorizontalAlignment="Stretch" Margin="0,0,0,5"/>
-                            </StackPanel>
-
-                            <!-- RELACIÓN DEPENDENCIA -->
-                            <StackPanel IsVisible="{Binding IsRelacionDependencia}">
-                                <Button Content="📎 Recibo de Sueldo (Último)" Command="{Binding AddDocumentCommand}" CommandParameter="Recibo Sueldo" HorizontalAlignment="Stretch" Margin="0,0,0,5"/>
-                            </StackPanel>
-                            
-                            <!-- PERSONA JURÍDICA -->
-                            <StackPanel IsVisible="{Binding IsPersonaJuridica}">
-                                <Button Content="📎 Estatuto Social" Command="{Binding AddDocumentCommand}" CommandParameter="Estatuto" HorizontalAlignment="Stretch" Margin="0,0,0,5"/>
-                                <Button Content="📎 Adjuntar 3 Posiciones IVA" Command="{Binding AddDocumentCommand}" CommandParameter="Posición IVA" HorizontalAlignment="Stretch" Margin="0,0,0,5"/>
-                            </StackPanel>
-                        </StackPanel>
-                        
-                        <ListBox ItemsSource="{Binding Documents}" Height="80" Background="#F9FAFC" CornerRadius="6" Margin="0,10,0,0">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="✅ " Foreground="#059669"/>
-                                        <TextBlock Text="{Binding Tipo}" FontSize="11" FontWeight="Bold" Margin="0,0,10,0"/>
-                                        <TextBlock Text="{Binding FileName}" FontSize="11" Foreground="Gray"/>
+                            <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto">
+                                <Border Background="White" CornerRadius="14" Padding="18">
+                                    <StackPanel>
+                                        <TextBlock Text="Clientes" FontSize="12" Foreground="#6B7280" />
+                                        <TextBlock Text="124" FontSize="28" FontWeight="Bold" Foreground="#0F172A" Margin="0,10,0,0" />
                                     </StackPanel>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </StackPanel>
-
-                    <!-- AUDITORÍA IA -->
-                    <Border Grid.Column="1" Background="#F9FAFC" CornerRadius="8" Padding="25">
-                        <StackPanel>
-                            <TextBlock Text="3. Proceso de Auditoría IA" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" Foreground="#333"/>
-                            
-                            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,20">
-                                <StackPanel>
-                                    <TextBlock Text="Seleccionar Motor de IA" FontSize="12" Foreground="Gray"/>
-                                    <ComboBox ItemsSource="{Binding AvailableModels}" SelectedItem="{Binding SelectedModel}" HorizontalAlignment="Stretch" Margin="0,5,10,0"/>
-                                </StackPanel>
-                                <Button Grid.Column="1" Classes="Primary" Content="Ejecutar Análisis" Command="{Binding EvaluateCommand}" VerticalAlignment="Bottom" Height="40"/>
+                                </Border>
+                                <Border Background="White" CornerRadius="14" Padding="18">
+                                    <StackPanel>
+                                        <TextBlock Text="Auditorías" FontSize="12" Foreground="#6B7280" />
+                                        <TextBlock Text="32" FontSize="28" FontWeight="Bold" Foreground="#0F172A" Margin="0,10,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="White" CornerRadius="14" Padding="18">
+                                    <StackPanel>
+                                        <TextBlock Text="Riesgo" FontSize="12" Foreground="#6B7280" />
+                                        <TextBlock Text="7%" FontSize="28" FontWeight="Bold" Foreground="#0F172A" Margin="0,10,0,0" />
+                                    </StackPanel>
+                                </Border>
                             </Grid>
+                        </StackPanel>
+                    </Border>
 
-                            <Separator Margin="0,0,0,20"/>
+                    <Border Background="#F8FAFC" CornerRadius="18" Padding="24" IsVisible="{Binding IsClientesSection}">
+                        <StackPanel Spacing="14">
+                            <TextBlock Text="Gestión de clientes" FontSize="20" FontWeight="Bold" Foreground="#111827" />
+                            <TextBlock Text="Administra clientes, perfiles fiscales y detalles de documentación." FontSize="13" Foreground="#4B5563" />
+                            <TextBlock Text="Próximamente podrás ver estados de auditoría por cliente." Foreground="#6B7280" FontSize="12" />
+                        </StackPanel>
+                    </Border>
 
-                            <Border Background="#E6EEFF" Padding="15" CornerRadius="6" BorderBrush="#CCE0FF" BorderThickness="1" Margin="0,0,0,20">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="🤖" FontSize="20" Margin="0,0,10,0"/>
-                                    <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="#0040A6" FontSize="13" FontWeight="Medium" MaxWidth="450"/>
-                                </StackPanel>
+                    <Border Background="#FFFFFF" CornerRadius="18" Padding="24" IsVisible="{Binding IsAuditoriaSection}">
+                        <Grid>
+                            <Border Background="#001529" Height="300" VerticalAlignment="Top">
+                                <TextBlock Text="Auditoría Argentina" Foreground="White" Opacity="0.05" FontSize="100" FontWeight="Black" Margin="20" />
                             </Border>
 
-                            <StackPanel IsVisible="{Binding AssessmentResult, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                <Border Background="White" BorderBrush="#EEE" BorderThickness="1" CornerRadius="10" Padding="15">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <StackPanel>
-                                            <TextBlock Text="DICTAMEN FISCAL" FontSize="10" FontWeight="Bold" Foreground="Gray" Margin="0,0,0,5"/>
-                                            <TextBlock Text="{Binding AssessmentResult.DictamenPreliminar}" FontSize="20" FontWeight="Black" Foreground="#0052CC"/>
+                            <Grid Margin="40,40,40,40">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+
+                                <StackPanel HorizontalAlignment="Center" Margin="0,0,0,30">
+                                    <TextBlock Text="Alta de Cuenta Aura" FontSize="32" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" />
+                                    <TextBlock Text="Cumplimiento BCRA / UIF con Auditoría de IA" Foreground="#CCD9FF" FontSize="16" HorizontalAlignment="Center" Margin="0,5,0,0" />
+                                </StackPanel>
+
+                                <Border Grid.Row="1" Classes="Card" MaxWidth="1150" VerticalAlignment="Top">
+                                    <Grid ColumnDefinitions="1.3*, 1.5*">
+                                        <StackPanel Grid.Column="0" Margin="10,0,30,0">
+                                            <TextBlock Text="1. Información Fiscal" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,15" Foreground="#333" />
+                                            
+                                            <Label Content="Perfil del Titular" FontSize="12" Foreground="Gray" />
+                                            <ComboBox ItemsSource="{Binding CustomerTypes}" SelectedItem="{Binding CurrentCustomer.Clasificacion}" HorizontalAlignment="Stretch" Margin="0,0,0,15" />
+
+                                            <Label Content="Nombre / Razón Social" FontSize="12" Foreground="Gray" />
+                                            <TextBox Text="{Binding CurrentCustomer.Nombre}" Watermark="Ej: Alberto Fernandez" Margin="0,0,0,10" />
+                                            
+                                            <Label Content="CUIT / CUIL" FontSize="12" Foreground="Gray" />
+                                            <TextBox Text="{Binding CurrentCustomer.CuitCuil}" Watermark="XX-XXXXXXXX-X" Margin="0,0,0,10" />
+
+                                            <CheckBox IsChecked="{Binding CurrentCustomer.AceptaDeclaracionJurada}" Margin="0,5">
+                                                <TextBlock Text="Declaro la veracidad de los datos adjuntos" FontSize="11" TextWrapping="Wrap" />
+                                            </CheckBox>
+
+                                            <Separator Margin="0,15" />
+
+                                            <TextBlock Text="2. Documentación Obligatoria" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10" Foreground="#555" />
+                                            
+                                            <Button Content="📄 Adjuntar DDJJ (Todas las entidades)" Command="{Binding AddDocumentCommand}" CommandParameter="DDJJ" HorizontalAlignment="Stretch" Margin="0,0,0,5" Background="#F0F4FF" Foreground="#0052CC" FontWeight="SemiBold" />
+
+                                            <StackPanel Margin="0,10,0,0">
+                                                <StackPanel IsVisible="{Binding IsMonotributista}">
+                                                    <Button Content="📎 Comprobante Monotributo" Command="{Binding AddDocumentCommand}" CommandParameter="Comprobante Monotributo" HorizontalAlignment="Stretch" Margin="0,0,0,5" />
+                                                    <Button Content="📎 Adjuntar 3 Facturas C" Command="{Binding AddDocumentCommand}" CommandParameter="Factura" HorizontalAlignment="Stretch" Margin="0,0,0,5" />
+                                                </StackPanel>
+
+                                                <StackPanel IsVisible="{Binding IsResponsableInscripto}">
+                                                    <Button Content="📎 Adjuntar 3 Posiciones IVA" Command="{Binding AddDocumentCommand}" CommandParameter="Posición IVA" HorizontalAlignment="Stretch" Margin="0,0,0,5" />
+                                                    <Button Content="📎 Credencial Autónomo" Command="{Binding AddDocumentCommand}" CommandParameter="Autónomo" HorizontalAlignment="Stretch" Margin="0,0,0,5" />
+                                                    <Button Content="📎 Facturas Emitidas" Command="{Binding AddDocumentCommand}" CommandParameter="Factura" HorizontalAlignment="Stretch" Margin="0,0,0,5" />
+                                                </StackPanel>
+
+                                                <StackPanel IsVisible="{Binding IsRelacionDependencia}">
+                                                    <Button Content="📎 Recibo de Sueldo (Último)" Command="{Binding AddDocumentCommand}" CommandParameter="Recibo Sueldo" HorizontalAlignment="Stretch" Margin="0,0,0,5" />
+                                                </StackPanel>
+                                                
+                                                <StackPanel IsVisible="{Binding IsPersonaJuridica}">
+                                                    <Button Content="📎 Estatuto Social" Command="{Binding AddDocumentCommand}" CommandParameter="Estatuto" HorizontalAlignment="Stretch" Margin="0,0,0,5" />
+                                                    <Button Content="📎 Adjuntar 3 Posiciones IVA" Command="{Binding AddDocumentCommand}" CommandParameter="Posición IVA" HorizontalAlignment="Stretch" Margin="0,0,0,5" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                            
+                                            <ListBox ItemsSource="{Binding Documents}" Height="80" Background="#F9FAFC" CornerRadius="6" Margin="0,10,0,0">
+                                                <ListBox.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="✅ " Foreground="#059669" />
+                                                            <TextBlock Text="{Binding Tipo}" FontSize="11" FontWeight="Bold" Margin="0,0,10,0" />
+                                                            <TextBlock Text="{Binding FileName}" FontSize="11" Foreground="Gray" />
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ListBox.ItemTemplate>
+                                            </ListBox>
                                         </StackPanel>
-                                        <Border Grid.Column="1" Background="#E6FFFA" CornerRadius="20" Padding="15,5">
-                                             <TextBlock Text="{Binding AssessmentResult.ScoreRiesgo, StringFormat='Score: {0}/100'}" Foreground="#2D3748" FontWeight="Bold"/>
+
+                                        <Border Grid.Column="1" Background="#F9FAFC" CornerRadius="8" Padding="25">
+                                            <StackPanel>
+                                                <TextBlock Text="3. Proceso de Auditoría IA" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10" Foreground="#333" />
+                                                
+                                                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,20">
+                                                    <StackPanel>
+                                                        <TextBlock Text="Seleccionar Motor de IA" FontSize="12" Foreground="Gray" />
+                                                        <ComboBox ItemsSource="{Binding AvailableModels}" SelectedItem="{Binding SelectedModel}" HorizontalAlignment="Stretch" Margin="0,5,10,0" />
+                                                    </StackPanel>
+                                                    <Button Grid.Column="1" Classes="Primary" Content="Ejecutar Análisis" Command="{Binding EvaluateCommand}" VerticalAlignment="Bottom" Height="40" />
+                                                </Grid>
+
+                                                <Separator Margin="0,0,0,20" />
+
+                                                <Border Background="#E6EEFF" Padding="15" CornerRadius="6" BorderBrush="#CCE0FF" BorderThickness="1" Margin="0,0,0,20">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="🤖" FontSize="20" Margin="0,0,10,0" />
+                                                        <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="#0040A6" FontSize="13" FontWeight="Medium" MaxWidth="450" />
+                                                    </StackPanel>
+                                                </Border>
+
+                                                <StackPanel IsVisible="{Binding AssessmentResult, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                    <Border Background="White" BorderBrush="#EEE" BorderThickness="1" CornerRadius="10" Padding="15">
+                                                        <Grid ColumnDefinitions="*,Auto">
+                                                            <StackPanel>
+                                                                <TextBlock Text="DICTAMEN FISCAL" FontSize="10" FontWeight="Bold" Foreground="Gray" Margin="0,0,0,5" />
+                                                                <TextBlock Text="{Binding AssessmentResult.DictamenPreliminar}" FontSize="20" FontWeight="Black" Foreground="#0052CC" />
+                                                            </StackPanel>
+                                                            <Border Grid.Column="1" Background="#E6FFFA" CornerRadius="20" Padding="15,5">
+                                                                 <TextBlock Text="{Binding AssessmentResult.ScoreRiesgo, StringFormat='Score: {0}/100'}" Foreground="#2D3748" FontWeight="Bold" />
+                                                            </Border>
+                                                        </Grid>
+                                                    </Border>
+
+                                                    <TextBlock Text="OBSERVACIONES TÉCNICAS" FontSize="10" FontWeight="Bold" Foreground="Gray" Margin="0,20,0,5" />
+                                                    <TextBlock Text="{Binding AssessmentResult.Observaciones}" TextWrapping="Wrap" FontSize="12" LineHeight="18" Foreground="#4A5568" />
+                                                    
+                                                    <Button Classes="Primary" Content="ACTIVAR CUENTA AURA" 
+                                                            Command="{Binding FinishOnboardingCommand}" 
+                                                            IsVisible="{Binding CanUnlockFeatures}"
+                                                            Background="#10B981" Margin="0,30,0,0" Height="50" HorizontalAlignment="Stretch" FontSize="16" HorizontalContentAlignment="Center" />
+                                                </StackPanel>
+                                            </StackPanel>
                                         </Border>
                                     </Grid>
                                 </Border>
+                            </Grid>
+                        </Grid>
+                    </Border>
 
-                                <TextBlock Text="OBSERVACIONES TÉCNICAS" FontSize="10" FontWeight="Bold" Foreground="Gray" Margin="0,20,0,5"/>
-                                <TextBlock Text="{Binding AssessmentResult.Observaciones}" TextWrapping="Wrap" FontSize="12" LineHeight="18" Foreground="#4A5568"/>
-                                
-                                <Button Classes="Primary" Content="ACTIVAR CUENTA AURA" 
-                                        Command="{Binding FinishOnboardingCommand}" 
-                                        IsVisible="{Binding CanUnlockFeatures}"
-                                        Background="#10B981" Margin="0,30,0,0" Height="50" HorizontalAlignment="Stretch" FontSize="16" HorizontalContentAlignment="Center"/>
-                            </StackPanel>
+                    <Border Background="#F8FAFC" CornerRadius="18" Padding="24" IsVisible="{Binding IsRiesgoSection}">
+                        <StackPanel Spacing="14">
+                            <TextBlock Text="Riesgo" FontSize="20" FontWeight="Bold" Foreground="#111827" />
+                            <TextBlock Text="Supervisa métricas y estados de riesgo con filtros sencillos." FontSize="13" Foreground="#4B5563" />
+                            <ProgressBar Minimum="0" Maximum="100" Value="72" Height="14" CornerRadius="7" Margin="0,16,0,0" />
+                            <TextBlock Text="Riesgo medio: 72%" Foreground="#0F172A" FontWeight="SemiBold" />
                         </StackPanel>
                     </Border>
-                </Grid>
-            </Border>
-        </Grid>
 
-        <!-- DASHBOARD -->
-        <Grid IsVisible="{Binding IsOnboarded}">
-            <Border Background="#001529" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <TextBlock Text="✅ CUENTA ACTIVADA" Foreground="White" FontSize="32" FontWeight="Bold" HorizontalAlignment="Center"/>
-                    <TextBlock Text="{Binding CurrentCustomer.Nombre, StringFormat='Bienvenido, {0}'}" Foreground="#A6ADB4" Margin="0,10,0,40" HorizontalAlignment="Center"/>
-                    <Button Content="Ir al Dashboard Principal" Background="#0052CC" Foreground="White" Padding="20,10" HorizontalAlignment="Center"/>
+                    <Border Background="#F8FAFC" CornerRadius="18" Padding="24" IsVisible="{Binding IsConfiguracionSection}">
+                        <StackPanel Spacing="14">
+                            <TextBlock Text="Configuración" FontSize="20" FontWeight="Bold" Foreground="#111827" />
+                            <TextBlock Text="Ajusta preferencias de la aplicación y tu perfil de auditoría." FontSize="13" Foreground="#4B5563" />
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
-            </Border>
+            </ScrollViewer>
         </Grid>
     </Grid>
 </Window>
