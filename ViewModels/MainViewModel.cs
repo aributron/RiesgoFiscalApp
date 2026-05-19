@@ -9,7 +9,9 @@ using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Avalonia.Styling;
 using RiesgoFiscalApp.Models;
 using RiesgoFiscalApp.Services;
 
@@ -24,6 +26,7 @@ namespace RiesgoFiscalApp.ViewModels
         private string _statusMessage = string.Empty;
         private string _selectedModel;
         private string _selectedSection = "Auditoría";
+        private string _selectedTheme = "Claro";
         private bool _isOnboarded = false;
         private bool _canUnlockFeatures = false;
 
@@ -39,7 +42,13 @@ namespace RiesgoFiscalApp.ViewModels
                 "Persona Jurídica (S.A./S.R.L.)" 
             };
             AvailableModels = new List<string> { "Gemini 3 Flash Preview", "OpenAI GPT-4o", "Claude 3.5 Sonnet" };
+            ThemeOptions = new List<string> { "Claro", "Oscuro" };
             _selectedModel = "Gemini 3 Flash Preview";
+            _selectedTheme = "Claro";
+
+            SimulatedClients = new ObservableCollection<Customer>();
+            LoadSimulatedClients();
+            UpdateDashboardMetrics();
             
             EvaluateCommand = new RelayCommand(async _ => await EvaluateRiskAsync(), _ => CanAnalyze());
             AddDocumentCommand = new RelayCommand(async param => await PickAndAddDocumentAsync(param as string));
@@ -47,16 +56,43 @@ namespace RiesgoFiscalApp.ViewModels
 
             CurrentCustomer = new Customer { Clasificacion = "PF - Monotributista" };
             SelectedSection = "Auditoría";
+            ApplyTheme();
         }
 
         public List<string> CustomerTypes { get; }
         public List<string> AvailableModels { get; }
+        public List<string> ThemeOptions { get; }
+        public ObservableCollection<Customer> SimulatedClients { get; }
 
         public string SelectedModel
         {
             get => _selectedModel;
             set { _selectedModel = value; OnPropertyChanged(); }
         }
+
+        public string SelectedTheme
+        {
+            get => _selectedTheme;
+            set
+            {
+                if (_selectedTheme == value) return;
+                _selectedTheme = value;
+                OnPropertyChanged();
+                ApplyTheme();
+            }
+        }
+
+        public int ClientCount => SimulatedClients.Count;
+        public int AuditedClients { get; private set; }
+        public int AverageRiskScore { get; private set; }
+        public string TotalPortfolio => SimulatedClients.Sum(c => c.MontoOperado).ToString("C0");
+
+        public string RiskSummary => AverageRiskScore switch
+        {
+            >= 75 => "Bajo",
+            >= 45 => "Medio",
+            _ => "Alto"
+        };
 
         public string SelectedSection
         {
@@ -69,7 +105,6 @@ namespace RiesgoFiscalApp.ViewModels
                 OnPropertyChanged(nameof(IsDashboardSection));
                 OnPropertyChanged(nameof(IsClientesSection));
                 OnPropertyChanged(nameof(IsAuditoriaSection));
-                OnPropertyChanged(nameof(IsRiesgoSection));
                 OnPropertyChanged(nameof(IsConfiguracionSection));
             }
         }
@@ -90,12 +125,6 @@ namespace RiesgoFiscalApp.ViewModels
         {
             get => SelectedSection == "Auditoría";
             set { if (value) SelectedSection = "Auditoría"; }
-        }
-
-        public bool IsRiesgoSection
-        {
-            get => SelectedSection == "Riesgo";
-            set { if (value) SelectedSection = "Riesgo"; }
         }
 
         public bool IsConfiguracionSection
@@ -287,6 +316,55 @@ namespace RiesgoFiscalApp.ViewModels
             }
             catch (Exception ex) { StatusMessage = $"❌ ERROR: {ex.Message}"; }
             finally { IsBusy = false; }
+        }
+
+        private void LoadSimulatedClients()
+        {
+            SimulatedClients.Add(new Customer { Nombre = "Lucía Martínez", CuitCuil = "20-12345678-9", Clasificacion = "PF - Monotributista", MontoOperado = 420000, Edad = 29, EsPep = false });
+            SimulatedClients.Add(new Customer { Nombre = "Rodrigo Gómez", CuitCuil = "27-87654321-0", Clasificacion = "PF - Responsable Inscripto", MontoOperado = 910000, Edad = 41, EsPep = false });
+            SimulatedClients.Add(new Customer { Nombre = "Inversiones Alfa SRL", CuitCuil = "30-98765432-1", Clasificacion = "Persona Jurídica (S.A./S.R.L.)", MontoOperado = 3200000, Edad = 0, EsPep = false });
+            SimulatedClients.Add(new Customer { Nombre = "María Pérez", CuitCuil = "27-24681357-4", Clasificacion = "PF - Relación Dependencia", MontoOperado = 180000, Edad = 33, EsPep = false });
+            AuditedClients = 87;
+            AverageRiskScore = 62;
+            OnPropertyChanged(nameof(ClientCount));
+            OnPropertyChanged(nameof(AuditedClients));
+            OnPropertyChanged(nameof(AverageRiskScore));
+            OnPropertyChanged(nameof(TotalPortfolio));
+            OnPropertyChanged(nameof(RiskSummary));
+        }
+
+        private void UpdateDashboardMetrics()
+        {
+            AuditedClients = 87;
+            AverageRiskScore = 62;
+            OnPropertyChanged(nameof(AuditedClients));
+            OnPropertyChanged(nameof(AverageRiskScore));
+            OnPropertyChanged(nameof(RiskSummary));
+        }
+
+        private void ApplyTheme()
+        {
+            if (Application.Current == null) return;
+
+            var isDark = SelectedTheme == "Oscuro";
+            Application.Current.RequestedThemeVariant = isDark ? ThemeVariant.Dark : ThemeVariant.Light;
+
+            var resources = Application.Current.Resources;
+            resources["WindowBackground"] = new SolidColorBrush(Color.Parse(isDark ? "#0B1220" : "#F4F7FB"));
+            resources["ShellBackground"] = new SolidColorBrush(Color.Parse(isDark ? "#0D1523" : "#EFF2F7"));
+            resources["SidebarBackground"] = new SolidColorBrush(Color.Parse(isDark ? "#0F172A" : "#FFFFFF"));
+            resources["SidebarPrimaryText"] = new SolidColorBrush(Color.Parse(isDark ? "#FFFFFF" : "#0F172A"));
+            resources["SidebarSecondaryText"] = new SolidColorBrush(Color.Parse(isDark ? "#94A3B8" : "#6B7280"));
+            resources["TopBarBackground"] = new SolidColorBrush(Color.Parse(isDark ? "#08121F" : "#E2E8F0"));
+            resources["PanelBackground"] = new SolidColorBrush(Color.Parse(isDark ? "#111827" : "#E2E8F0"));
+            resources["MainPanelBackground"] = new SolidColorBrush(Color.Parse(isDark ? "#111827" : "#F8FAFC"));
+            resources["CardBackground"] = new SolidColorBrush(Color.Parse(isDark ? "#1F2937" : "#FFFFFF"));
+            resources["PageForeground"] = new SolidColorBrush(Color.Parse(isDark ? "#E5E7EB" : "#111827"));
+            resources["SecondaryForeground"] = new SolidColorBrush(Color.Parse(isDark ? "#CBD5E1" : "#4B5563"));
+            resources["SubtleForeground"] = new SolidColorBrush(Color.Parse(isDark ? "#9CA3AF" : "#6B7280"));
+            resources["BorderPanelBackground"] = new SolidColorBrush(Color.Parse(isDark ? "#1B2430" : "#F1F5F9"));
+            resources["InputBackground"] = new SolidColorBrush(Color.Parse(isDark ? "#111827" : "#FFFFFF"));
+            resources["InputForeground"] = new SolidColorBrush(Color.Parse(isDark ? "#E5E7EB" : "#111827"));
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

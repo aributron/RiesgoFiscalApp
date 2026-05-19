@@ -2,6 +2,23 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="RiesgoFiscalApp.App"
              RequestedThemeVariant="Light">
+    <Application.Resources>
+        <SolidColorBrush x:Key="WindowBackground" Color="#F4F7FB" />
+        <SolidColorBrush x:Key="ShellBackground" Color="#0B1220" />
+        <SolidColorBrush x:Key="SidebarBackground" Color="#0F172A" />
+        <SolidColorBrush x:Key="SidebarPrimaryText" Color="White" />
+        <SolidColorBrush x:Key="SidebarSecondaryText" Color="#94A3B8" />
+        <SolidColorBrush x:Key="TopBarBackground" Color="#08121F" />
+        <SolidColorBrush x:Key="PanelBackground" Color="#001529" />
+        <SolidColorBrush x:Key="MainPanelBackground" Color="#F8FAFC" />
+        <SolidColorBrush x:Key="CardBackground" Color="White" />
+        <SolidColorBrush x:Key="PageForeground" Color="#111827" />
+        <SolidColorBrush x:Key="SecondaryForeground" Color="#4B5563" />
+        <SolidColorBrush x:Key="SubtleForeground" Color="#6B7280" />
+        <SolidColorBrush x:Key="BorderPanelBackground" Color="#F1F5F9" />
+        <SolidColorBrush x:Key="InputBackground" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="InputForeground" Color="#111827" />
+    </Application.Resources>
     <Application.Styles>
         <FluentTheme />
         <Style Selector="Button.Primary">
