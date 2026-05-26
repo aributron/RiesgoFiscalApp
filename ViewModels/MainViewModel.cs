@@ -52,7 +52,7 @@ namespace RiesgoFiscalApp.ViewModels
             
             EvaluateCommand = new RelayCommand(async _ => await EvaluateRiskAsync(), _ => CanAnalyze());
             AddDocumentCommand = new RelayCommand(async param => await PickAndAddDocumentAsync(param as string));
-            FinishOnboardingCommand = new RelayCommand(_ => IsOnboarded = true, _ => CanUnlockFeatures);
+            FinishOnboardingCommand = new RelayCommand(_ => ActivateAccountAura(), _ => CanUnlockFeatures);
 
             CurrentCustomer = new Customer { Clasificacion = "PF - Monotributista" };
             SelectedSection = "Auditoría";
@@ -340,6 +340,30 @@ namespace RiesgoFiscalApp.ViewModels
             OnPropertyChanged(nameof(AuditedClients));
             OnPropertyChanged(nameof(AverageRiskScore));
             OnPropertyChanged(nameof(RiskSummary));
+        }
+
+        private void ActivateAccountAura()
+        {
+            if (CurrentCustomer == null) return;
+
+            if (!string.IsNullOrWhiteSpace(CurrentCustomer.CuitCuil) &&
+                !SimulatedClients.Any(c => c.CuitCuil == CurrentCustomer.CuitCuil))
+            {
+                SimulatedClients.Add(new Customer
+                {
+                    Nombre = CurrentCustomer.Nombre,
+                    CuitCuil = CurrentCustomer.CuitCuil,
+                    Clasificacion = CurrentCustomer.Clasificacion,
+                    MontoOperado = CurrentCustomer.MontoOperado,
+                    Edad = CurrentCustomer.Edad,
+                    EsPep = CurrentCustomer.EsPep
+                });
+                OnPropertyChanged(nameof(ClientCount));
+                OnPropertyChanged(nameof(TotalPortfolio));
+            }
+
+            IsOnboarded = true;
+            StatusMessage = "Cliente agregado a Clientes y cuenta Aura activada.";
         }
 
         private void ApplyTheme()
